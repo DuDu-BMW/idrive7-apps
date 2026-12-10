@@ -6,7 +6,7 @@
       "kind": "app",
       "path": "apps/redline",
       "title": "換檔轉速",
-      "version": "2.1.16-zh.tw.1",
+      "version": "2.1.16",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -22,7 +22,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/redline@2.1.16-zh.tw.1.tgz",
+        "output": "dist/redline@2.1.16.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
