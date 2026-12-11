@@ -671,8 +671,8 @@ def build(app_id, language='en', preview_only=False):
             shutil.copy(os.path.join(adir, f), os.path.join(src, 'javascript', f))
             print('  %s (committed)' % f)
     # kit runtime
-    if app_id == 'dtc_scanner' and language in ('zh-CN', 'ru'):
-        module = 'build_diagnostic_zh' if language == 'zh-CN' else 'build_diagnostic_ru'
+    if app_id == 'dtc_scanner' and language in ('zh-CN', 'zh-TW', 'ru'):
+        module = {'zh-CN': 'build_diagnostic_zh', 'zh-TW': 'build_diagnostic_tw', 'ru': 'build_diagnostic_ru'}[language]
         catalog = __import__(module).catalog
         with tempfile.TemporaryDirectory(prefix='mgu-diagnostic-') as temporary:
             data = os.path.join(temporary, language + '.json')
