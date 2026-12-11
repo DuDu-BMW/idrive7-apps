@@ -58,7 +58,7 @@ def main():
     spec.loader.exec_module(baker)
     baker.FONTDIR = str(font.parent)
     words = json.loads((ROOT / 'kit/runtime/locales' / (language + '.json')).read_text(encoding='utf-8'))
-        if diagnostic:
+    if diagnostic:
         if language == 'zh-TW':
             from build_diagnostic_tw import catalog
         else:
