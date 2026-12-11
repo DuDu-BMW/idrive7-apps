@@ -31,7 +31,7 @@ FONTS = {
               'https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf',
               '864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f',
               'Noto Sans TC (OFL-1.1)',
-              'kit/localization/fonts/cjk-zh-TW.json', None),
+              'kit/localization/fonts/cjk-zh-TW.json', 'kit/localization/fonts/diagnostic-zh-TW.json'),
 }
 
 
@@ -58,8 +58,11 @@ def main():
     spec.loader.exec_module(baker)
     baker.FONTDIR = str(font.parent)
     words = json.loads((ROOT / 'kit/runtime/locales' / (language + '.json')).read_text(encoding='utf-8'))
-    if diagnostic:
-        from build_diagnostic_zh import catalog
+        if diagnostic:
+        if language == 'zh-TW':
+            from build_diagnostic_tw import catalog
+        else:
+            from build_diagnostic_zh import catalog
         words.update(catalog())
     # Only the app's own translated glyphs, ASCII and its units/symbols: never the full CJK block.
     credit_file = ROOT / 'kit/localization' / ('credit.%s.json' % language)
