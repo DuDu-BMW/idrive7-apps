@@ -11,6 +11,8 @@ on:
       - '.github/workflows/sync-zh-tw.yml'
       - 'kit/tools/sync_zh_tw_versions.py'
       - 'kit/tools/sync_zh_tw_catalog.py'
+      - 'kit/tools/audit_store_english.py'
+      - 'kit/tools/zh_tw_english_review.json'
       - 'kit/tools/sync_zh_tw_fonts.py'
       - 'mgu-repo.json'
 
@@ -106,6 +108,11 @@ jobs:
           python3 kit/tools/sync_zh_tw_catalog.py --write
           python3 kit/tools/sync_locales.py zh-TW
           python3 kit/tools/sync_zh_tw_catalog.py
+
+      - name: Audit unreviewed English display strings
+        run: |
+          python3 kit/tools/audit_store_english.py --self-test
+          python3 kit/tools/audit_store_english.py --check
 
       - name: Complete Traditional Chinese font atlases
         run: |
