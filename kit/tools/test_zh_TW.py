@@ -61,7 +61,14 @@ def main():
     for path in sorted((ROOT / 'apps').glob('*/app.json')):
         original = read_json(path)
         spec = localize_spec(original, LANGUAGE)
-        expected_version = original['version'] if original.get('id') in ('redline', 'car_vitals', 'dtc_scanner') else original['version'] + '-zh.tw.1'
+        descriptor = path.parent / 'store-zh-TW.json'
+        if descriptor.is_file():
+            release = read_json(descriptor)
+            assert release['sourceVersion'] == original['version'], path
+            expected_version = release['version']
+            assert re.fullmatch(r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)', expected_version), path
+        else:
+            expected_version = original['version'] if original.get('id') in ('redline', 'car_vitals', 'dtc_scanner') else original['version'] + '-zh.tw.1'
         assert spec['version'] == expected_version, path
         for key in ('id', 'signals', 'config', 'assets', 'startWidget', 'loggingId'):
             assert spec.get(key) == original.get(key), (path, key)

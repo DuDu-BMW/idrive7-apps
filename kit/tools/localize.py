@@ -2,6 +2,7 @@
 # Translation by: 抖音 小白科技杂物社 / BiliBili 小白151 / GitHub JackieZ123430
 import copy
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -64,7 +65,14 @@ def localize_spec(spec, language):
     language = normalize_language(language)
     words = load_locale(language)
     s = copy.deepcopy(spec)
-    if not (language == 'zh-TW' and s.get('id') in ('redline', 'car_vitals', 'dtc_scanner')):
+    release_path = ROOT / 'apps' / s['id'] / 'store-zh-TW.json'
+    if language == 'zh-TW' and release_path.is_file():
+        release = json.loads(release_path.read_text(encoding='utf-8'))
+        if (release.get('id') != s['id'] or release.get('sourceVersion') != s['version']
+                or not re.fullmatch(r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)', release.get('version', ''))):
+            raise ValueError('Stale or invalid zh-TW STORE release: ' + s['id'])
+        s['version'] = release['version']
+    elif not (language == 'zh-TW' and s.get('id') in ('redline', 'car_vitals', 'dtc_scanner')):
         s['version'] = package_version(s['version'], language)
     s['title'] = text(s['title'], words)
     if language == 'zh-CN' and isinstance(s.get('startWidget'), dict) and 'name' in s['startWidget']:

@@ -34,7 +34,8 @@
           "kit/tools/oapgen",
           "oap-sdk"
         ]
-      }
+      },
+      "manifest": "store-zh-TW.json"
     },
     {
       "id": "car_vitals",
@@ -70,7 +71,8 @@
           "kit/tools/oapgen",
           "oap-sdk"
         ]
-      }
+      },
+      "manifest": "store-zh-TW.json"
     },
     {
       "id": "dtc_scanner",
@@ -107,7 +109,8 @@
           "kit/tools/oapgen",
           "oap-sdk"
         ]
-      }
+      },
+      "manifest": "store-zh-TW.json"
     }
   ]
 }
