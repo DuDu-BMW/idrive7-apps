@@ -6,7 +6,7 @@
       "kind": "app",
       "path": "apps/redline",
       "title": "換檔轉速",
-      "version": "2.1.16",
+      "version": "2.1.18",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -22,7 +22,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/redline@2.1.16.tgz",
+        "output": "dist/redline@2.1.18.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -41,7 +41,7 @@
       "kind": "app",
       "path": "apps/car_vitals",
       "title": "M 車輛儀表",
-      "version": "2.28.7",
+      "version": "2.28.8",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -58,7 +58,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/car_vitals@2.28.7.tgz",
+        "output": "dist/car_vitals@2.28.8.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -77,7 +77,7 @@
       "kind": "app",
       "path": "apps/dtc_scanner",
       "title": "故障檢測",
-      "version": "2.15.9",
+      "version": "2.15.10",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -94,7 +94,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/dtc_scanner@2.15.9.tgz",
+        "output": "dist/dtc_scanner@2.15.10.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
