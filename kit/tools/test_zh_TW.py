@@ -10,6 +10,7 @@ import sys
 from opencc import OpenCC
 
 import build
+from sync_zh_tw_catalog import review_source
 from localize import credit, credit_name, localize_spec, unicode_resources
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +34,7 @@ def main():
     if sys.argv[1:] == ['--negative-control']:
         check_traditional({'Software settings': '软件设置'})
         return
-    source = read_json(LOCALES / 'zh-CN.json')
+    source = review_source(read_json(LOCALES / 'zh-CN.json'), read_json(ROOT/'kit/tools/zh_tw_english_review.json'))
     catalog_path = LOCALES / f'{LANGUAGE}.json'
     assert catalog_path.is_file(), f'Missing fixed-language catalog: {catalog_path.name}'
     words = read_json(catalog_path)

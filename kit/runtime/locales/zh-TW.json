@@ -3708,5 +3708,16 @@
   "New part": "新零件",
   "Record a CSV of each drive": "記錄每次行程的 CSV",
   "The drive before": "前一次行程",
-  "Cold starts": "冷啟動"
+  "Cold starts": "冷啟動",
+  "Average": "平均值",
+  "average": "平均值",
+  "Fault details": "故障詳情",
+  "None (E0)": "無乙醇（E0）",
+  "Pump fuel": "一般汽油",
+  "Quiet for": "未收到訊號時間",
+  "RPM drop at each change": "每次換檔轉速降幅",
+  "Yellow shift band on the rev bar (warm engine)": "轉速表黃色換檔提示區（暖車後）",
+  "from speed": "由車速推算",
+  "slowest": "最慢",
+  "then": "接著"
 }

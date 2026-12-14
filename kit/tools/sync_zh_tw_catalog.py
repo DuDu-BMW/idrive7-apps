@@ -25,6 +25,22 @@ def parse_tsv(text):
     return words
 
 
+def review_source(source, policy):
+    # Allow explicitly reviewed TW-only keys; retain the obsolete-key guard.
+    merged = dict(source)
+    extra = policy['translations']
+    keep = policy['keepEnglish']
+    if not isinstance(extra, dict) or not isinstance(keep, list) or len(set(keep)) != len(keep) or set(extra) & set(keep):
+        raise ValueError('Invalid English review policy')
+    for key, value in extra.items():
+        if not isinstance(key, str) or not isinstance(value, str) or not key.strip() or not value.strip():
+            raise ValueError('Empty review entry')
+        if Counter(PLACEHOLDER.findall(key)) != Counter(PLACEHOLDER.findall(value)):
+            raise ValueError('Reviewed placeholder mismatch: ' + key)
+        merged.setdefault(key, value)
+    return merged
+
+
 def complete_catalog(source, existing_text, convert):
     existing = parse_tsv(existing_text)
     obsolete = sorted(existing.keys() - source.keys())
@@ -75,9 +91,20 @@ def main():
                 pass
             else:
                 raise AssertionError('Unsafe catalog accepted')
-        print('PASS: new translation, custom wording, idempotence, obsolete-key and placeholder guards')
+        reviewed = review_source(cn, {'translations': {'Average': '平均值'}, 'keepEnglish': ['rpm']})
+        expanded, extra = complete_catalog(reviewed, result, convert)
+        assert extra == [('Average', '平均值')]
+        assert complete_catalog(reviewed, expanded, convert) == (expanded, [])
+        try:
+            review_source({}, {'translations': {'New {n}': '新增'}, 'keepEnglish': []})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('Reviewed placeholder mismatch accepted')
+        print('PASS: reviewed English supplements, custom wording, idempotence, obsolete-key and placeholder guards')
         return
     source = json.loads((LOCALES / 'zh-CN.json').read_text(encoding='utf-8'))
+    source = review_source(source, json.loads((ROOT/'kit/tools/zh_tw_english_review.json').read_text(encoding='utf-8')))
     target = LOCALES / 'zh-TW.tsv'
     old = target.read_text(encoding='utf-8')
     new, additions = complete_catalog(source, old, convert)
