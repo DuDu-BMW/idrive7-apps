@@ -1,4 +1,3 @@
-
 name: Sync Traditional Chinese Apps
 
 on:
@@ -23,7 +22,10 @@ jobs:
   sync-test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
+      candidate: ${{ steps.prepare.outputs.sha }}
+      has_changes: ${{ steps.prepare.outputs.has_changes }}
     steps:
       - name: Checkout Traditional Chinese branch
         uses: actions/checkout@v4
@@ -31,6 +33,10 @@ jobs:
           ref: develop-zh-TW
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Record development branch base
+        id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -54,8 +60,7 @@ jobs:
           git log --oneline HEAD..upstream/main
 
       - name: Test upstream merge
-        run: |
-          git merge --no-commit --no-ff upstream/main
+        run: git merge --no-commit --no-ff upstream/main
 
       - name: Synchronize component versions
         run: |
@@ -63,8 +68,7 @@ jobs:
           python3 kit/tools/sync_zh_tw_versions.py
 
       - name: Install translation dependencies
-        run: |
-          python3 -m pip install opencc-python-reimplemented==0.1.7
+        run: python3 -m pip install opencc-python-reimplemented==0.1.7
 
       - name: Verify translation catalog
         run: |
@@ -77,16 +81,79 @@ jobs:
           node kit/tools/test_zh_TW.js
 
       - name: Test diagnostic sleep guard
-        run: |
-          node kit/tools/test_diag_sleep_guard.js
+        run: node kit/tools/test_diag_sleep_guard.js
 
       - name: Build Traditional Chinese previews
-        run: |
-          python3 kit/tools/build.py redline car_vitals dtc_scanner --language zh-TW --preview-only
+        run: python3 kit/tools/build.py redline car_vitals dtc_scanner --language zh-TW --preview-only
 
-      - name: Check merge result
+      - name: Prepare tested development update
+        id: prepare
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
         run: |
+          set -euo pipefail
           git diff HEAD --check
-          git status --short
-          echo "PASS: Traditional Chinese synchronization test"
-          echo "No changes published to GitHub"
+          git add -- mgu-repo.json
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
+          if ! git rev-parse -q --verify MERGE_HEAD >/dev/null && git diff --cached --quiet; then
+            echo 'has_changes=false' >> "$GITHUB_OUTPUT"
+            echo 'Already up to date; no commit needed.'
+            exit 0
+          fi
+          git commit -m 'Sync upstream updates and preserve Traditional Chinese localization'
+          git merge-base --is-ancestor "$BASE" HEAD
+          git bundle create "$RUNNER_TEMP/zh-tw-sync.bundle" "$BASE..HEAD"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo 'has_changes=true' >> "$GITHUB_OUTPUT"
+
+      - name: Upload tested Git bundle
+        if: steps.prepare.outputs.has_changes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: zh-tw-sync-bundle
+          path: ${{ runner.temp }}/zh-tw-sync.bundle
+          if-no-files-found: error
+          retention-days: 3
+
+  publish-develop:
+    needs: sync-test
+    if: ${{ needs.sync-test.outputs.has_changes == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout current development branch
+        uses: actions/checkout@v4
+        with:
+          ref: develop-zh-TW
+          fetch-depth: 0
+
+      - name: Download tested Git bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: zh-tw-sync-bundle
+          path: ${{ runner.temp }}/zh-tw-sync
+
+      - name: Verify and push tested development commit
+        env:
+          BASE: ${{ needs.sync-test.outputs.base }}
+          CANDIDATE: ${{ needs.sync-test.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse HEAD)" != "$BASE" ]; then
+            echo 'Development branch changed during testing; rerun required.'
+            exit 1
+          fi
+          bundle="$RUNNER_TEMP/zh-tw-sync/zh-tw-sync.bundle"
+          git bundle verify "$bundle"
+          git fetch "$bundle" HEAD
+          test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
+          git merge-base --is-ancestor HEAD FETCH_HEAD
+          if ! git diff --quiet HEAD FETCH_HEAD -- .github/workflows; then
+            echo 'Upstream workflow changes require manual review; nothing pushed.'
+            exit 1
+          fi
+          git push origin FETCH_HEAD:refs/heads/develop-zh-TW
+          echo 'Tested update pushed to develop-zh-TW only.'
