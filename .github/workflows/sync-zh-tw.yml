@@ -12,6 +12,7 @@ on:
       - 'kit/tools/sync_zh_tw_versions.py'
       - 'kit/tools/sync_zh_tw_catalog.py'
       - 'kit/tools/sync_zh_tw_fonts.py'
+      - 'mgu-repo.json'
 
 permissions:
   contents: read
@@ -96,6 +97,7 @@ jobs:
 
       - name: Synchronize component versions
         run: |
+          python3 kit/tools/sync_zh_tw_versions.py --self-test
           python3 kit/tools/sync_zh_tw_versions.py --write
           python3 kit/tools/sync_zh_tw_versions.py
 
@@ -125,8 +127,8 @@ jobs:
       - name: Test diagnostic sleep guard
         run: node kit/tools/test_diag_sleep_guard.js
 
-      - name: Build Traditional Chinese previews
-        run: python3 kit/tools/build.py redline car_vitals dtc_scanner --language zh-TW --preview-only
+      - name: Build and verify all curated Traditional Chinese previews
+        run: python3 kit/tools/sync_zh_tw_versions.py --preview
 
       - name: Prepare tested development update
         id: prepare
