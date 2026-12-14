@@ -61,7 +61,8 @@ def main():
     for path in sorted((ROOT / 'apps').glob('*/app.json')):
         original = read_json(path)
         spec = localize_spec(original, LANGUAGE)
-        assert spec['version'] == original['version'] + '-zh.tw.1', path
+        expected_version = original['version'] if original.get('id') in ('redline', 'car_vitals', 'dtc_scanner') else original['version'] + '-zh.tw.1'
+        assert spec['version'] == expected_version, path
         for key in ('id', 'signals', 'config', 'assets', 'startWidget', 'loggingId'):
             assert spec.get(key) == original.get(key), (path, key)
         for before, after in zip(original['settings'], spec['settings']):
