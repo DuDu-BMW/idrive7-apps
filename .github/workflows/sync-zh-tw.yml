@@ -10,6 +10,7 @@ on:
     paths:
       - '.github/workflows/sync-zh-tw.yml'
       - 'kit/tools/sync_zh_tw_versions.py'
+      - 'kit/tools/sync_zh_tw_catalog.py'
 
 permissions:
   contents: read
@@ -100,10 +101,14 @@ jobs:
       - name: Install translation dependencies
         run: python3 -m pip install opencc-python-reimplemented==0.1.7
 
-      - name: Verify translation catalog
+      - name: Complete and verify Traditional Chinese catalog
         run: |
+          python3 kit/tools/sync_locales.py zh-CN
+          git diff --exit-code -- kit/runtime/locales/zh-CN.json
+          python3 kit/tools/sync_zh_tw_catalog.py --self-test
+          python3 kit/tools/sync_zh_tw_catalog.py --write
           python3 kit/tools/sync_locales.py zh-TW
-          git diff --exit-code -- kit/runtime/locales/zh-TW.json
+          python3 kit/tools/sync_zh_tw_catalog.py
 
       - name: Test Traditional Chinese localization
         run: |
@@ -123,7 +128,7 @@ jobs:
         run: |
           set -euo pipefail
           git diff HEAD --check
-          git add -- mgu-repo.json
+          git add -- mgu-repo.json kit/runtime/locales/zh-TW.tsv kit/runtime/locales/zh-TW.json
           git diff --exit-code
           test -z "$(git ls-files --others --exclude-standard)"
           if ! git rev-parse -q --verify MERGE_HEAD >/dev/null && git diff --cached --quiet; then
