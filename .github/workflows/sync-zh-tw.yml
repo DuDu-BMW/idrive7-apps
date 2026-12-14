@@ -95,12 +95,6 @@ jobs:
           test -z "$(git diff --name-only --diff-filter=U)"
           echo 'Curated STORE manifest preserved; versions and dependencies will be synchronized next.'
 
-      - name: Synchronize component versions
-        run: |
-          python3 kit/tools/sync_zh_tw_versions.py --self-test
-          python3 kit/tools/sync_zh_tw_versions.py --write
-          python3 kit/tools/sync_zh_tw_versions.py
-
       - name: Install translation dependencies
         run: python3 -m pip install opencc-python-reimplemented==0.1.7 Pillow==11.3.0
 
@@ -118,6 +112,12 @@ jobs:
           python3 kit/tools/sync_zh_tw_fonts.py --self-test
           python3 kit/tools/sync_zh_tw_fonts.py --write
           python3 kit/tools/sync_zh_tw_fonts.py
+
+      - name: Synchronize component versions
+        run: |
+          python3 kit/tools/sync_zh_tw_versions.py --self-test
+          python3 kit/tools/sync_zh_tw_versions.py --write
+          python3 kit/tools/sync_zh_tw_versions.py
 
       - name: Test Traditional Chinese localization
         run: |
@@ -137,6 +137,7 @@ jobs:
         run: |
           set -euo pipefail
           git diff HEAD --check
+          git add -- 'apps/*/store-zh-TW.json'
           git add -- mgu-repo.json kit/runtime/locales/zh-TW.tsv kit/runtime/locales/zh-TW.json kit/localization/fonts/cjk-zh-TW.json kit/localization/fonts/diagnostic-zh-TW.json
           git diff --exit-code
           test -z "$(git ls-files --others --exclude-standard)"
