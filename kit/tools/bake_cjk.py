@@ -58,16 +58,19 @@ def main():
     spec.loader.exec_module(baker)
     baker.FONTDIR = str(font.parent)
     words = json.loads((ROOT / 'kit/runtime/locales' / (language + '.json')).read_text(encoding='utf-8'))
+    diagnostic_values = []
     if diagnostic:
         if language == 'zh-TW':
             from build_diagnostic_tw import catalog
         else:
             from build_diagnostic_zh import catalog
-        words.update(catalog())
+        # Keep both UI and diagnostic translations when an English key overlaps.
+        # Updating the UI dictionary would discard glyphs from its old value.
+        diagnostic_values = list(catalog().values())
     # Only the app's own translated glyphs, ASCII and its units/symbols: never the full CJK block.
     credit_file = ROOT / 'kit/localization' / ('credit.%s.json' % language)
     credit_source = credit_file.read_text(encoding='utf-8') if credit_file.exists() else ''
-    chars = ''.join(sorted(set(baker.TEXT + ''.join(words.values()) + credit_source)))
+    chars = ''.join(sorted(set(baker.TEXT + ''.join(words.values()) + ''.join(diagnostic_values) + credit_source)))
     for size in (48, 44, 40, 36, 32):
         atlas = baker.bake(font.name, (500,), size, chars)
         if atlas['atlasH'] <= 2048:
@@ -79,7 +82,7 @@ def main():
     data = {'family': 'cjk', 'source': source, 'cacheKey': cache_key, 'sizes': [atlas]}
     out = ROOT / (diagnostic_out if diagnostic else ui_out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    out.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
     print('cjk:', len(atlas['glyphs']), 'glyphs,', atlas['atlasW'], 'x', atlas['atlasH'], 'pixels,', out.stat().st_size, 'bytes')
 
 
