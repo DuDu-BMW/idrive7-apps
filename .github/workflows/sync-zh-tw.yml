@@ -3,6 +3,8 @@ name: Sync Traditional Chinese Apps
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *'
   push:
     branches:
       - develop-zh-TW
