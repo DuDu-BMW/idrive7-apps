@@ -1,0 +1,90 @@
+
+name: Sync Traditional Chinese Apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - develop-zh-TW
+    paths:
+      - '.github/workflows/sync-zh-tw.yml'
+      - 'kit/tools/sync_zh_tw_versions.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-zh-tw
+  cancel-in-progress: false
+
+jobs:
+  sync-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout Traditional Chinese branch
+        uses: actions/checkout@v4
+        with:
+          ref: develop-zh-TW
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream updates
+        run: |
+          git remote add upstream https://github.com/cauliflowermossgrape/idrive7-apps.git
+          git fetch upstream main
+          git log --oneline HEAD..upstream/main
+
+      - name: Test upstream merge
+        run: |
+          git merge --no-commit --no-ff upstream/main
+
+      - name: Synchronize component versions
+        run: |
+          python3 kit/tools/sync_zh_tw_versions.py --write
+          python3 kit/tools/sync_zh_tw_versions.py
+
+      - name: Install translation dependencies
+        run: |
+          python3 -m pip install opencc-python-reimplemented==0.1.7
+
+      - name: Verify translation catalog
+        run: |
+          python3 kit/tools/sync_locales.py zh-TW
+          git diff --exit-code -- kit/runtime/locales/zh-TW.json
+
+      - name: Test Traditional Chinese localization
+        run: |
+          python3 kit/tools/test_zh_TW.py
+          node kit/tools/test_zh_TW.js
+
+      - name: Test diagnostic sleep guard
+        run: |
+          node kit/tools/test_diag_sleep_guard.js
+
+      - name: Build Traditional Chinese previews
+        run: |
+          python3 kit/tools/build.py redline car_vitals dtc_scanner --language zh-TW --preview-only
+
+      - name: Check merge result
+        run: |
+          git diff HEAD --check
+          git status --short
+          echo "PASS: Traditional Chinese synchronization test"
+          echo "No changes published to GitHub"
