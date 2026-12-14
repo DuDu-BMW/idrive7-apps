@@ -310,6 +310,82 @@ for (let t = 0; t < Hud.DEMO_MS * 3; t += 37) {
     });
 }
 
+/* ---------- a plug-in hybrid with the engine off (issue #321) and the map on the HUD (issue #322) ---------- */
+{
+    // the reporter's Hybrid / Electric setup: Sport's engine readouts still on (oil and water cold, the cold limit,
+    // gearbox) and the electrical ones added; four fit, and the engine's used to take them all
+    const hy = Object.assign({}, optsDefault, { profile: 'hybrid', smartTemps: true, limit: true, oil: true, coolant: true, gearbox: true, hvSoc: true, hvPower: true, hvBar: false, hvTemp: true, hvVolt: true });
+    const xs = { hvSoc: 64, hvKw: -12.4, hvTemp: 21, hvVolt: 352 };
+    const cold = { rpm: 1200, oil: 18, coolant: 20 }, sp = { rpm: 4500, cold: true };
+    let rr = Hud.readoutsFor({ rpm: 1800, oil: 100, coolant: 90 }, 80, null, { rpm: 6500, cold: false }, hy, xs);
+    ok(rr.map((i) => i.label).join() === 'HV CHARGE,HV KW,HV TEMP,HV VOLTS', 'Hybrid / Electric, the engine warm and running: its electrical readouts first (' + rr.map((i) => i.label).join() + ')');
+    rr = Hud.readoutsFor(cold, 41, null, sp, hy, xs);
+    ok(rr.some((i) => i.label === 'LIMIT'), 'the engine running cold: its warnings keep their place (' + rr.map((i) => i.label).join() + ')');
+    rr = Hud.readoutsFor(cold, 41, 0, sp, Object.assign({}, hy, { profile: 'sport', boost: true }), Object.assign({ engineOff: true }, xs));
+    ok(!rr.some((i) => /BOOST|OIL|WATER|LIMIT|RPM/.test(i.label)) && rr[0].label === 'HV CHARGE', 'engine off: nothing of the engine\'s, the electrical first (' + rr.map((i) => i.label).join() + ')');
+    rr = Hud.readoutsFor(cold, 41, null, sp, Object.assign({}, hy, { profile: 'sport' }), xs);
+    ok(rr.some((i) => i.label === 'LIMIT') && rr[0].label !== 'HV CHARGE', 'engine running in Sport: as before');
+    // the setup followed
+    const st = (o2) => settingsOf(Object.assign({ hudHybridSeen: true }, o2));
+    ok(Hud.layoutDrive('sport', st(), true) === 'hybrid' && Hud.layoutDrive('sport', st(), false) === 'sport' && Hud.layoutDrive('comfort', st(), false) === 'comfort', 'Auto: Hybrid / Electric\'s while the engine is off, else the mode\'s');
+    ok(Hud.layoutDrive('hybrid', st({ hudLayoutPick: 'engine' }), true) === 'sport' && Hud.layoutDrive('comfort', st({ hudLayoutPick: 'engine' }), true) === 'comfort', 'Engine: never Hybrid / Electric\'s');
+    ok(Hud.layoutDrive('sport', st({ hudLayoutPick: 'electric' }), false) === 'hybrid', 'Electric: always Hybrid / Electric\'s');
+    ok(Hud.layoutDrive('sport', settingsOf(), true) === 'sport', 'a car not known to be a hybrid: its mode');
+    ok(Hud.profileOf(Hud.layoutDrive('sport', st(), true), st()) === 'hybrid', 'and that is the Hybrid / Electric profile');
+    // held: a stop at the lights doesn't swap it
+    const eo = Hud.engineOffTracker(null);
+    ok(eo(true, 1500, 0) === false && eo(true, 0, 100) === false && eo(true, 0, 100 + Hud.ELEC_ON_MS - 1) === false && eo(true, 0, 100 + Hud.ELEC_ON_MS) === true, 'engine off: the electric setup after ' + Hud.ELEC_ON_MS / 1000 + ' s');
+    ok(eo(true, 900, 10000) === true && eo(true, 900, 10000 + Hud.ELEC_OFF_MS) === false, 'running again: the engine setup after ' + Hud.ELEC_OFF_MS / 1000 + ' s');
+    ok(eo(true, 0, 20000) === false && eo(true, 1000, 21000) === false && eo(true, 0, 22000) === false, 'off for less than that: no swap');
+    ok(eo(false, 0, 99999) === false, 'not a hybrid (or the demo): never');
+    // the map on the HUD (Cluster functions): Redline's HUD shows (default), the map on a route, or the map
+    const wm = (v) => settingsOf({ hudWithMap: v });
+    ok(!Hud.yieldsToMap(settingsOf(), true, true), 'default: Redline\'s HUD shows');
+    ok(Hud.yieldsToMap(wm('route'), true, true) && !Hud.yieldsToMap(wm('route'), true, false), 'map on a route: only while one runs');
+    ok(Hud.yieldsToMap(wm('map'), true, false) && !Hud.yieldsToMap(wm('map'), false, true), 'map: whenever the map app is on the HUD, never without it');
+}
+
+/* ---------- the indicators strip under the tach (issue #323) ---------- */
+{
+    const HS = require(path.join(APP, 'hud-signals'));
+    ok(HS.turnOf({ activeFunctionIndicateDirection: 'DAUERBLINKEN_LINKS' }) === 'left' && HS.turnOf({ activeFunctionIndicateDirection: 8 }) === 'right'
+        && HS.turnOf({ activeFunctionIndicateDirection: 'WARNBLINKEN_MANUELL' }) === 'both' && HS.turnOf({ activeFunctionIndicateDirection: 'KEINE_FUNKTION' }) === null, 'turn signals by name and number');
+    ok(HS.autoHoldOf({ statusAutoH: 'AUTOH_AKTIVIERT_UND_HAELT_FAHRZEUG' }) === 'holding' && HS.autoHoldOf({ statusAutoH: 1 }) === 'on'
+        && HS.autoHoldOf({ statusAutoH: 'AUTOH_NICHT_AKTIVIERT' }) === null && HS.autoHoldOf({ statusAutoH: 3 }) === null, 'Auto Hold: holding, on, off, no value');
+    let t = 1000;
+    const lines = [], ind = HS.start({ log: { info: (l) => lines.push(l) }, now: () => t }), h = ind.handlers();
+    ok(Object.keys(h).join() === 'de.bmw.body.Light,de.bmw.chassis.VehicleStabilizationManagement', 'one watch for each of its two interfaces');
+    Object.keys(h).forEach((i) => ok(spec.signals[i] && Object.keys(h[i]).every((f) => spec.signals[i][f]), i + ': in app.json'));
+    ok(HS.viewOf(ind.value(), t) === null, 'nothing on: nothing drawn');
+    h['de.bmw.body.Light'].StatusFunctionsIndicators({ activeFunctionIndicateDirection: 'DAUERBLINKEN_LINKS' });
+    let w = HS.viewOf(ind.value(), t);
+    ok(w.left && !w.right, 'left: its arrow lit at once');
+    w = HS.viewOf(ind.value(), t + HS.BLINK_MS / 2);
+    ok(w && !w.left && !w.right, 'and dark for the blink\'s other half, the strip still there');
+    ok(HS.viewOf(ind.value(), t + HS.BLINK_MS).left, 'and lit again');
+    h['de.bmw.chassis.VehicleStabilizationManagement'].StandStillFunction({ statusAutoH: 'AUTOH_AKTIVIERT_UND_HAELT_FAHRZEUG' });
+    h['de.bmw.chassis.VehicleStabilizationManagement'].StandStillFunction({ statusAutoH: 'AUTOH_AKTIVIERT_UND_HAELT_FAHRZEUG' });
+    ok(lines.filter((l) => /auto hold/.test(l)).length === 1, 'each Auto Hold value logged once');
+    h['de.bmw.body.Light'].StatusFunctionsIndicators({ activeFunctionIndicateDirection: 'KEINE_FUNKTION' });
+    w = HS.viewOf(ind.value(), t);
+    ok(w && !w.left && !w.right && w.hold === 'holding', 'Auto Hold alone');
+    const cv = new Canvas(HS.SW, HS.SH);
+    const litIn = (x0, x1) => { let n = 0; for (let y = 0; y < HS.SH; y++) for (let x = x0; x < x1; x++) if (cv.d[(y * HS.SW + x) * 4 + 3]) n++; return n; };
+    HS.draw(cv, { left: true, right: false, hold: 'holding' });
+    ok(litIn(0, 40) > 80 && litIn(HS.SW - 40, HS.SW) === 0 && litIn(45, 75) > 80, 'drawn: the left arrow and the A, not the right arrow');
+    ok(HS.viewKey({ left: true, right: false, hold: null }) !== HS.viewKey({ left: false, right: false, hold: null }), 'the blink changes the key (sent), the same frame doesn\'t');
+    // where: under the tach, clear of BMW's speed and the directions' corner, at the default place and moved
+    const over = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    [{}, { hudY: -40 }, { hudY: 60 }, { hudX: 280 }, { hudX: -120 }, { hudSize: 70 }].forEach((pl) => {
+        const st = settingsOf(pl), r = Hud.signalsPlaceOf(st), tach = Hud.placeOf(st);
+        const win = Hud.scene().window, seen = r.x >= win.x && r.y >= win.y && r.x + r.w <= win.x + win.w && r.y + r.h <= win.y + win.h;
+        ok(seen && !over(r, Hud.BMW_SPEED) && !over(r, tach) && !over(r, Hud.navPlaceOf(st)), 'indicators at ' + JSON.stringify(pl) + ': seen, clear of the tach, BMW\'s speed and the directions (' + JSON.stringify(r) + ')');
+    });
+    const r0 = Hud.signalsPlaceOf(settingsOf()), t0 = Hud.placeOf(settingsOf());
+    ok(r0.y === t0.y + t0.h + 2 && Math.abs(r0.x + r0.w / 2 - (t0.x + t0.w / 2)) <= 1, 'default: just under the tach, centred on it');
+    ok(declared.hudIndicators && declared.hudIndicators.default === false, 'off unless switched on');
+}
+
 /* ---------- the HUD looks page has every HUD setting (Settings shows them only with "All HUD options here") ---------- */
 {
     const main = fs.readFileSync(path.join(APP, 'main.js'), 'utf8');
