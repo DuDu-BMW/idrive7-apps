@@ -59,8 +59,38 @@ jobs:
           git fetch upstream main
           git log --oneline HEAD..upstream/main
 
-      - name: Test upstream merge
-        run: git merge --no-commit --no-ff upstream/main
+      - name: Test upstream merge and preserve curated STORE manifest
+        run: |
+          set -euo pipefail
+          base=$(git rev-parse HEAD)
+          upstream=$(git rev-parse upstream/main)
+          common=$(git merge-base "$base" "$upstream")
+          # The fork intentionally uses an explicit component list, unlike upstream.
+          # Do not silently ignore changes to upstream's generic build configuration.
+          python3 - "$common" "$upstream" <<'PY_MANIFEST'
+          import json, subprocess, sys
+          def load(ref):
+              return json.loads(subprocess.check_output(
+                  ['git', 'show', ref + ':mgu-repo.json'], text=True))
+          before, after = map(load, sys.argv[1:])
+          if before.get('schema') != 1 or after.get('schema') != 1:
+              raise SystemExit('STOP: upstream STORE schema requires manual review')
+          if before.get('apps') != after.get('apps') or before.get('components') != after.get('components'):
+              raise SystemExit('STOP: upstream STORE app/build configuration requires manual review')
+          PY_MANIFEST
+          if ! git merge --no-commit --no-ff "$upstream"; then
+            git rev-parse -q --verify MERGE_HEAD >/dev/null
+            conflicts=$(git diff --name-only --diff-filter=U)
+            if [ "$conflicts" != 'mgu-repo.json' ]; then
+              echo 'STOP: merge conflicts outside the curated STORE manifest require manual review.'
+              git diff --name-only --diff-filter=U
+              exit 1
+            fi
+            echo 'Resolving only the curated STORE manifest conflict.'
+          fi
+          git restore --source="$base" --staged --worktree -- mgu-repo.json
+          test -z "$(git diff --name-only --diff-filter=U)"
+          echo 'Curated STORE manifest preserved; versions and dependencies will be synchronized next.'
 
       - name: Synchronize component versions
         run: |
