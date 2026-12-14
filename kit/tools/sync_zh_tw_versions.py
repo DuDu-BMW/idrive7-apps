@@ -253,6 +253,10 @@ def main():
         ids = [c['id'] for c in updated['components']]
         subprocess.run([sys.executable, str(ROOT/'kit/tools/build.py'), *ids, '--language', 'zh-TW', '--preview-only'], cwd=ROOT, check=True)
         verify_preview(updated, lambda i: load(ROOT/'dist'/i/'source/package.json'))
+        if 'dtc_scanner' in ids:
+            # HEAD is the pre-merge development commit in sync-zh-tw.yml.
+            subprocess.run([sys.executable, str(ROOT/'kit/tools/audit_zh_tw_dtc.py'),
+                            '--preview'], cwd=ROOT, check=True)
         print(f'PASS: All {len(ids)} curated preview packages match STORE metadata')
 
 
