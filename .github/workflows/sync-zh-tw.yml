@@ -11,6 +11,7 @@ on:
       - '.github/workflows/sync-zh-tw.yml'
       - 'kit/tools/sync_zh_tw_versions.py'
       - 'kit/tools/sync_zh_tw_catalog.py'
+      - 'kit/tools/sync_zh_tw_fonts.py'
 
 permissions:
   contents: read
@@ -99,7 +100,7 @@ jobs:
           python3 kit/tools/sync_zh_tw_versions.py
 
       - name: Install translation dependencies
-        run: python3 -m pip install opencc-python-reimplemented==0.1.7
+        run: python3 -m pip install opencc-python-reimplemented==0.1.7 Pillow==11.3.0
 
       - name: Complete and verify Traditional Chinese catalog
         run: |
@@ -109,6 +110,12 @@ jobs:
           python3 kit/tools/sync_zh_tw_catalog.py --write
           python3 kit/tools/sync_locales.py zh-TW
           python3 kit/tools/sync_zh_tw_catalog.py
+
+      - name: Complete Traditional Chinese font atlases
+        run: |
+          python3 kit/tools/sync_zh_tw_fonts.py --self-test
+          python3 kit/tools/sync_zh_tw_fonts.py --write
+          python3 kit/tools/sync_zh_tw_fonts.py
 
       - name: Test Traditional Chinese localization
         run: |
@@ -128,7 +135,7 @@ jobs:
         run: |
           set -euo pipefail
           git diff HEAD --check
-          git add -- mgu-repo.json kit/runtime/locales/zh-TW.tsv kit/runtime/locales/zh-TW.json
+          git add -- mgu-repo.json kit/runtime/locales/zh-TW.tsv kit/runtime/locales/zh-TW.json kit/localization/fonts/cjk-zh-TW.json kit/localization/fonts/diagnostic-zh-TW.json
           git diff --exit-code
           test -z "$(git ls-files --others --exclude-standard)"
           if ! git rev-parse -q --verify MERGE_HEAD >/dev/null && git diff --cached --quiet; then
