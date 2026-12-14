@@ -3720,5 +3720,17 @@
   "from speed": "由車速推算",
   "slowest": "最慢",
   "then": "接著",
-  "Hybrid power reads (faster: more requests to the battery unit)": "油電動力讀取頻率（較快：增加電池控制單元查詢次數）"
+  "Hybrid power reads (faster: more requests to the battery unit)": "油電動力讀取頻率（較快：增加電池控制單元查詢次數）",
+  "HUD setup on this hybrid": "油電車 HUD 版面",
+  "Auto (Hybrid / Electric's while the engine is off)": "自動（引擎停止時使用油電／純電版面）",
+  "Engine (the driving mode's)": "引擎（依駕駛模式）",
+  "Electric (Hybrid / Electric's)": "純電（固定使用油電／純電版面）",
+  "Indicators under the tach (turn signals, Auto Hold)": "轉速表下方指示燈（方向燈、Auto Hold）",
+  "With Cluster functions' map on the HUD": "儀表功能在 HUD 顯示地圖時",
+  "Redline's HUD shows": "顯示換檔轉速 HUD",
+  "The map shows while a route runs": "僅在導航時顯示地圖",
+  "The map shows": "顯示地圖",
+  "With map": "地圖顯示",
+  "Map on a route": "導航時",
+  "Indicators": "指示燈"
 }

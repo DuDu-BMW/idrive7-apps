@@ -772,6 +772,11 @@ def build(app_id, language='en', preview_only=False):
         comment = ''.join('// %s\n' % line for line in comments)
         with open(entry, 'rb') as file:
             body = file.read()
+        # The shared 'Map' is a gearbox adaptation map. Reuse the HUD label
+        # only for Redline's navigation choice, leaving option IDs unchanged.
+        if language == 'zh-TW' and app_id == 'redline':
+            body = body.replace(b"['route', 'Map on a route'], ['map', 'Map']",
+                                b"['route', 'Map on a route'], ['map', 'The map shows']")
         with open(entry, 'wb') as file:
             file.write(comment.encode('utf-8') + body)
     rt_spec = {k: spec.get(k) for k in ('id', 'title', 'version', 'screens', 'settings', 'config', 'startWidget')}
