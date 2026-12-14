@@ -3719,5 +3719,6 @@
   "Yellow shift band on the rev bar (warm engine)": "轉速表黃色換檔提示區（暖車後）",
   "from speed": "由車速推算",
   "slowest": "最慢",
-  "then": "接著"
+  "then": "接著",
+  "Hybrid power reads (faster: more requests to the battery unit)": "油電動力讀取頻率（較快：增加電池控制單元查詢次數）"
 }
