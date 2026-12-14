@@ -40,7 +40,7 @@ const { withAlpha } = require('./kit/canvas');
 const G = require('./kit/gauges');
 const { fitText } = require('./kit/text-layout');
 const { diagnosticText } = require('./diagnostic-text');
-const { t: translateUI, plural } = require('./kit/i18n');
+const { t: translateUI, plural, getLanguage } = require('./kit/i18n');
 const { Diag, parseDtcReply, statusInfo, hex, NRC } = require('./kit/diag');
 const DEMO = require('./demo');
 const CTX = require('./context');
@@ -607,7 +607,9 @@ mgu.run({
             let right = msg;
             if (!right && scan) {
                 const c = diff();
-                right = 'Last scan ' + when(scan.at) + (c && (c.fresh.size || c.gone.length) ? ', since ' + when(c.at) + ': ' + c.fresh.size + ' new, ' + c.gone.length + ' gone'
+                right = 'Last scan ' + when(scan.at) + (c && (c.fresh.size || c.gone.length) ? ', since ' + when(c.at) + ': ' + (getLanguage() === 'zh-TW'
+                    ? c.fresh.size + ' ' + translateUI('new,') + ' ' + c.gone.length + ' 筆' + translateUI('gone')
+                    : c.fresh.size + ' new, ' + c.gone.length + ' gone')
                     : c ? ', nothing changed since ' + when(c.at) : '');
                 if (/^Faults/.test(String(title)) && faults().length) right += cv.own ? '.  Tap a fault for its details' : '.  Fault details: what a unit kept';
             }

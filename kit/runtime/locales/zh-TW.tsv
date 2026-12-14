@@ -83,8 +83,8 @@ Power from	功率來源
 Sport display	運動儀表
 Torque x rpm	扭力 × 轉速
 Oil temp warning	機油溫度警告
-Boost	增壓壓力
-Boost from	增壓壓力來源
+Boost	渦輪壓力
+Boost from	渦輪壓力來源
 Engine unit (OBD)	引擎控制單元（OBD）
 Gearbox oil temperature	變速箱油溫
 Gearbox temperature (EGS)	變速箱溫度（EGS）
@@ -270,7 +270,7 @@ diagnostic link down	診斷連線斷開
 reading...	讀取中…
 engine unit: reading...	正在讀取引擎控制單元…
 not changing	數值未變化
-no boost from the sport display	運動儀表未提供增壓壓力
+no boost from the sport display	運動儀表未提供渦輪壓力
 all-wheel drive detected	已偵測到四輪驅動
 car sends no torque split	車輛未提供扭力分配
 transfer case	分動箱
@@ -866,7 +866,7 @@ Upshifts	升檔
 Downshifts	降檔
 Skip downshifts	跳檔降檔
 GPU 60 fps	GPU 60 幀／秒
-Boost target vs actual	目標與實際增壓壓力
+Boost target vs actual	目標與實際渦輪壓力
 Air charge req. vs actual	請求與實際進氣充量
 Power gauge up to	功率表量程上限
 Live battery usage	即時電池用量
@@ -910,10 +910,10 @@ power missed	功率未回應
 power read	功率讀取
 power sign	功率正負方向
 Air charge: requested vs actual	進氣充量：請求值與實際值
-Boost: target vs actual	增壓壓力：目標值與實際值
+Boost: target vs actual	渦輪壓力：目標值與實際值
 REQUESTED	請求值
 TARGET	目標值
-FES boost	FES 增壓壓力
+FES boost	FES 渦輪壓力
 FES g [lat, long]	FES 加速度［橫向、縱向］
 gear programme	換檔模式
 gear selection	檔位選擇
@@ -1782,7 +1782,7 @@ Arc (after the F80 / F82 M3 and M4)	弧形（參考 F80／F82 M3 和 M4）
 Arrows show	箭頭顯示內容
 Auto (Barlow on Arc and Dial, squared on Ramp)	自動（弧形和表盤用 Barlow，斜坡用方形字型）
 Best gear (into the power band)	最佳檔位（進入動力區間）
-Boost unit	增壓壓力單位
+Boost unit	渦輪壓力單位
 Burst (pops, ring)	爆發（彈出、圓環）
 Clearer (bigger, brighter)	更清晰（更大、更亮）
 Cold-engine shift limit	冷機換檔轉速限制
@@ -1891,7 +1891,7 @@ Panel: second item	面板：第二項
 Panel: third item	面板：第三項
 Battery power (kW, from eDrive Live)	電池功率（kW，來自 eDrive Live）
 Battery charge (%)	電池電量（%）
-Boost pressure (car signal)	增壓壓力（車輛訊號）
+Boost pressure (car signal)	渦輪壓力（車輛訊號）
 Engine speed (rpm)	引擎轉速（rpm）
 Bar after the kW	kW 後面的長條
 On the cluster only	僅顯示在儀表上
@@ -1981,8 +1981,8 @@ Custom page 2: slot 4	自訂頁 2：欄位 4
 Custom page 2: slot 5	自訂頁 2：欄位 5
 Custom page 2: slot 6	自訂頁 2：欄位 6
 Nothing	無
-Boost (actual)	增壓壓力（實際）
-Boost (target)	增壓壓力（目標）
+Boost (actual)	渦輪壓力（實際）
+Boost (target)	渦輪壓力（目標）
 Lateral g	橫向 G 值
 Longitudinal g	縱向 G 值
 Battery temperature	電池溫度
@@ -2337,7 +2337,7 @@ Battery sensor (IBS) battery voltage	電池感測器（IBS）電池電壓
 Battery state of charge now	目前電池電量
 Boost actuator output duty cycle	增壓執行器輸出工作週期
 Boost pressure control deviation, bank 1	增壓壓力控制偏差，第 1 列
-Boost pressure target	增壓壓力目標
+Boost pressure target	渦輪壓力目標
 Catalyst 1 oxygen storage capacity, bank 1	觸媒 1 儲氧能力，第 1 列
 Catalyst temperature, bank 1 sensor 1	觸媒溫度，第 1 列感測器 1
 Catalyst temperature, bank 1 sensor 2	觸媒溫度，第 1 列感測器 2
@@ -3684,7 +3684,7 @@ Other	其他
 You	你
 Mark	標記
 setting	設定項
-new,	新增，
+new,	筆新增，
 gone	已消失
 now,	現在，
 (the first	（前

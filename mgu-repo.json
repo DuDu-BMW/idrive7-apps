@@ -6,7 +6,7 @@
       "kind": "app",
       "path": "apps/redline",
       "title": "換檔轉速",
-      "version": "2.1.18",
+      "version": "2.1.19",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -22,7 +22,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/redline@2.1.18.tgz",
+        "output": "dist/redline@2.1.19.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -35,14 +35,25 @@
           "oap-sdk"
         ]
       },
-      "manifest": "store-zh-TW.json"
+      "manifest": "store-zh-TW.json",
+      "description": "全螢幕轉速表，提供換檔提示燈、檔位、換檔評分及冷車轉速保護提示。記錄換檔時間、各檔位加速表現與強制降檔。HUD 由 @biscotit 提供。",
+      "texts": {
+        "zh-TW": {
+          "title": "換檔轉速",
+          "description": "全螢幕轉速表，提供換檔提示燈、檔位、換檔評分及冷車轉速保護提示。記錄換檔時間、各檔位加速表現與強制降檔。HUD 由 @biscotit 提供。"
+        },
+        "zh-CN": {
+          "title": "換檔轉速",
+          "description": "全螢幕轉速表，提供換檔提示燈、檔位、換檔評分及冷車轉速保護提示。記錄換檔時間、各檔位加速表現與強制降檔。HUD 由 @biscotit 提供。"
+        }
+      }
     },
     {
       "id": "car_vitals",
       "kind": "app",
       "path": "apps/car_vitals",
       "title": "M 車輛儀表",
-      "version": "2.28.8",
+      "version": "2.28.9",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -59,7 +70,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/car_vitals@2.28.8.tgz",
+        "output": "dist/car_vitals@2.28.9.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -72,14 +83,25 @@
           "oap-sdk"
         ]
       },
-      "manifest": "store-zh-TW.json"
+      "manifest": "store-zh-TW.json",
+      "description": "即時顯示引擎、溫度、進氣、燃油、點火、輪胎與底盤數據。",
+      "texts": {
+        "zh-TW": {
+          "title": "M 車輛儀表",
+          "description": "即時顯示引擎、溫度、進氣、燃油、點火、輪胎與底盤數據。"
+        },
+        "zh-CN": {
+          "title": "M 車輛儀表",
+          "description": "即時顯示引擎、溫度、進氣、燃油、點火、輪胎與底盤數據。"
+        }
+      }
     },
     {
       "id": "dtc_scanner",
       "kind": "app",
       "path": "apps/dtc_scanner",
       "title": "故障檢測",
-      "version": "2.15.10",
+      "version": "2.15.11",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -96,7 +118,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/dtc_scanner@2.15.10.tgz",
+        "output": "dist/dtc_scanner@2.15.11.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -110,7 +132,18 @@
           "oap-sdk"
         ]
       },
-      "manifest": "store-zh-TW.json"
+      "manifest": "store-zh-TW.json",
+      "description": "讀取及清除各控制單元的故障記憶，查看故障紀錄及回應速度，並顯示目前的 Check Control 車輛檢查訊息，以及不一致或延遲的數據。",
+      "texts": {
+        "zh-TW": {
+          "title": "故障檢測",
+          "description": "讀取及清除各控制單元的故障記憶，查看故障紀錄及回應速度，並顯示目前的 Check Control 車輛檢查訊息，以及不一致或延遲的數據。"
+        },
+        "zh-CN": {
+          "title": "故障檢測",
+          "description": "讀取及清除各控制單元的故障記憶，查看故障紀錄及回應速度，並顯示目前的 Check Control 車輛檢查訊息，以及不一致或延遲的數據。"
+        }
+      }
     }
   ]
 }
