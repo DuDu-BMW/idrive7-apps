@@ -2,10 +2,15 @@
 /**
  * Part of Redline's experimental features; README.md in this folder has the whole picture.
  *
- * The indicators strip (issue #323, setting "hudIndicators"): a 120 x 32 picture of its own just under the tach,
- * centred on it. The turn signals as two green arrows (blinking, about 1.5 a second, as the car's own lamps;
- * hazards: both), and Auto Hold as an "A" in a ring: green while it holds the car, grey while it is on and not
- * holding, nothing when it is off. Nothing on, nothing drawn (hud.js then drops the layer).
+ * The indicators strip (issue #323, setting "hudIndicators"): a picture of its own just under the tach, centred on
+ * it. The turn signals as two arrows (blinking, about 1.5 a second, as the car's own lamps; hazards: both), and
+ * Auto Hold as an "A" in a ring: in the arrows' colour while it holds the car, grey while it is on and not holding,
+ * nothing when it is off. Nothing on, nothing drawn (hud.js then drops the layer).
+ * The middle (hudIndMiddle): Auto Hold (as above), the time (the car's, 24 or 12 h: Units), a snowflake while it
+ * is 3 °C or colder outside, or nothing.
+ * Its look (HUD looks > Indicators, styleOf): the colour (green, white, amber, blue), the other arrow while one
+ * blinks (off, or both shown dim grey / white with the blinking one over it), the gap between the arrows (the
+ * picture 100, 120 or 180 wide, 32 high), its size and a move from where it goes by itself.
  *
  *        ◀   (A)   ▶
  *
@@ -15,6 +20,30 @@
  */
 const SW = 120, SH = 32;
 const GREEN = '#3ddc68', GREY = '#9aa3ad';
+const COLOURS = { green: GREEN, white: '#f2f4f7', amber: '#ffb020', blue: '#4da3ff' };
+// the other arrow: dimmed by its colour, not by see-through (black is see-through on the glass, so a darker colour
+// is a dimmer light), so the head and shaft drawn over each other leave no brighter seam
+const IDLE_DIM = 0.4;
+const dim = (hex, k) => [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).concat([255]);
+const IDLE = { grey: dim(GREY, IDLE_DIM), white: dim('#f2f4f7', IDLE_DIM) };
+const WIDTHS = { close: 100, normal: SW, wide: 180 };
+// what goes between the arrows (setting hudIndMiddle, #323): Auto Hold, the time, a snowflake at FROST_C and colder, nothing
+const MIDDLES = { hold: 1, clock: 1, frost: 1, off: 1 };
+const CLOCK_W = 40;       // the time needs this much more room between the arrows
+const FROST_C = 3, ICE = '#bfe6ff';
+const pick = (v, table, def) => (Object.prototype.hasOwnProperty.call(table, v) ? v : def);
+/**
+ * The strip's look from the settings: { colour, idle, gap, middle, clock12, w (its picture's width), size (%), x, y
+ * (px moved) }.
+ */
+function styleOf(settings) {
+    const g = (k) => (settings ? settings.get(k) : undefined), num = (k, lo, hi, def) => { const n = Number(g(k)); return isFinite(n) && g(k) !== undefined && g(k) !== null && g(k) !== '' ? Math.max(lo, Math.min(hi, n)) : def; };
+    const gap = pick(g('hudIndGap'), WIDTHS, 'normal');
+    const middle = pick(g('hudIndMiddle'), MIDDLES, 'hold');
+    return { colour: pick(g('hudIndColour'), COLOURS, 'green'), idle: pick(g('hudIndIdle'), IDLE, 'off'), gap: gap, middle: middle,
+        clock12: g('hudClockUnit') === '12', w: WIDTHS[gap] + (middle === 'clock' ? CLOCK_W : 0),
+        size: num('hudIndSize', 50, 200, 100), x: num('hudIndX', -400, 400, 0), y: num('hudIndY', -300, 300, 0) };
+}
 const BLINK_MS = 660;   // the arrows' on-off period (about 90 a minute, as the car's lamps)
 
 /* The turn signals (activeFunctionIndicateDirection, by name or number): the driver's (held or tapped), the
@@ -52,14 +81,40 @@ function start(opts) {
     };
 }
 
-/** What the strip shows at time t: { left, right, hold } (arrows lit in the blink's on half), or null for nothing. */
-function viewOf(ind, t) {
-    if (!ind || (!ind.turn && !ind.hold)) return null;
-    const lit = !!ind.turn && Math.floor(Math.max(0, t - (ind.turnAt || 0)) / (BLINK_MS / 2)) % 2 === 0;
-    return { left: lit && ind.turn !== 'right', right: lit && ind.turn !== 'left', turn: ind.turn || null, hold: ind.hold || null };
+/** The time of day t (ms) as the strip shows it: "14:05", or "2:05" on 12 h. */
+function clockOf(t, h12) {
+    const d = new Date(t), m = d.getMinutes(), h = d.getHours();
+    return (h12 ? ((h + 11) % 12) + 1 : (h < 10 ? '0' : '') + h) + ':' + (m < 10 ? '0' : '') + m;
+}
+
+/**
+ * What the strip shows at time t: { left, right, turn, hold, clock, frost } (arrows lit in the blink's on half; the
+ * middle as st.middle has it: hold only for Auto Hold, clock for the time, frost for the snowflake), or null for
+ * nothing. env: { outside } (°C, null not known). With the time in the middle it is always there.
+ */
+function viewOf(ind, t, st, env) {
+    const mid = (st && st.middle) || 'hold', turn = (ind && ind.turn) || null;
+    const hold = mid === 'hold' && ind ? ind.hold || null : null;
+    const clock = mid === 'clock' ? clockOf(t, st && st.clock12) : null;
+    const out = env && env.outside, frost = mid === 'frost' && typeof out === 'number' && isFinite(out) && out <= FROST_C;
+    if (!turn && !hold && !clock && !frost) return null;
+    const lit = !!turn && Math.floor(Math.max(0, t - (ind.turnAt || 0)) / (BLINK_MS / 2)) % 2 === 0;
+    return { left: lit && turn !== 'right', right: lit && turn !== 'left', turn: turn, hold: hold, clock: clock, frost: frost };
 }
 /** A key for what viewOf drew: nothing sent while it's the same. */
-const viewKey = (w) => (w ? [w.left ? 'L' : '', w.right ? 'R' : '', w.hold || ''].join('|') : '');
+const viewKey = (w) => (w ? [w.left ? 'L' : '', w.right ? 'R' : '', w.hold || '', w.turn || '', w.clock || '', w.frost ? 'F' : ''].join('|') : '');
+
+/** A snowflake of radius r at (cx, cy): three bars through the middle, each end with a small V. */
+function snowflake(cv, cx, cy, r, c) {
+    for (let i = 0; i < 3; i++) {
+        const a = Math.PI / 2 + i * Math.PI / 3, dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+        cv.line(cx - dx, cy - dy, cx + dx, cy + dy, 2.4, c);
+        [1, -1].forEach((e) => {
+            const ex = cx + e * dx * 0.62, ey = cy + e * dy * 0.62, b = r * 0.34;
+            [a + Math.PI / 4, a - Math.PI / 4].forEach((bA) => cv.line(ex, ey, ex + e * Math.cos(bA) * b, ey + e * Math.sin(bA) * b, 2, c));
+        });
+    }
+}
 
 function arrow(cv, cx, cy, dir, col) {
     // a filled arrow: a head and a short shaft, pointing dir (-1 left, 1 right)
@@ -69,18 +124,26 @@ function arrow(cv, cx, cy, dir, col) {
     cv.fillRect(Math.min(base, tail), cy - s, Math.abs(base - tail) + 1, s * 2, col);
 }
 
-/** Draw w (viewOf) into cv (SW x SH), cleared first. */
-function draw(cv, w) {
-    cv.clear();
+/**
+ * Draw w (viewOf) into cv (st.w x SH; st: styleOf, the default look without it), cleared first (a Canvas). With an other
+ * arrow (st.idle) both arrows show dim while a turn signal is on, the blinking one lit over its own.
+ */
+function draw(cv, w, st) {
+    if (cv.clear) cv.clear();           // (a scaled surface on the HUD looks page has none: drawn over the preview)
     if (!w) return;
-    const cy = SH / 2;
-    if (w.left) arrow(cv, 18, cy, -1, GREEN);
-    if (w.right) arrow(cv, SW - 18, cy, 1, GREEN);
+    st = st || styleOf(null);
+    const W = st.w || SW, cy = SH / 2, col = COLOURS[st.colour] || GREEN, idle = w.turn && IDLE[st.idle];
+    [['left', 18, -1], ['right', W - 18, 1]].forEach(([side, x, dir]) => {
+        if (w[side]) arrow(cv, x, cy, dir, col);
+        else if (idle) arrow(cv, x, cy, dir, idle);
+    });
     if (w.hold) {
-        const col = w.hold === 'holding' ? GREEN : GREY;
-        cv.arc(SW / 2, cy, 11.5, 14, 0, 360, col);
-        cv.text('A', SW / 2, cy + 7, 19, col, { align: 'center', font: 'bold' });
+        const c = w.hold === 'holding' ? col : GREY;
+        cv.arc(W / 2, cy, 11.5, 14, 0, 360, c);
+        cv.text('A', W / 2, cy + 7, 19, c, { align: 'center', font: 'bold' });
     }
+    if (w.clock) cv.text(w.clock, W / 2, cy + 8, 22, col, { align: 'center', font: 'bold' });
+    if (w.frost) snowflake(cv, W / 2, cy, 12, ICE);
 }
 
-module.exports = { start, turnOf, autoHoldOf, viewOf, viewKey, draw, SW, SH, BLINK_MS };
+module.exports = { start, turnOf, autoHoldOf, viewOf, viewKey, draw, styleOf, clockOf, COLOURS, WIDTHS, CLOCK_W, FROST_C, SW, SH, BLINK_MS };
