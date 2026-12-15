@@ -615,6 +615,14 @@ def build(app_id, language='en', preview_only=False):
                          'or use --preview-only for an offline preview (no installable package).')
     adir = os.path.join(APPS, app_id)
     spec = json.load(open(os.path.join(adir, 'app.json'), encoding='utf-8'))
+    # "Close" means a small distance in the Redline arrow-spacing selector.
+    # Localize only that caption. The stored value stays "close".
+    if language == 'zh-TW' and app_id == 'redline':
+        for setting in spec.get('settings', []):
+            if setting.get('key') == 'hudIndGap':
+                for option in setting.get('options', []):
+                    if option == ['close', 'Close']:
+                        option[1] = 'Small gap'
     spec = localize_spec(spec, language)
     hmi_locales = discover_hmi_locales() if language == 'en' else {}
     spec.setdefault('id', app_id)
@@ -777,6 +785,8 @@ def build(app_id, language='en', preview_only=False):
         if language == 'zh-TW' and app_id == 'redline':
             body = body.replace(b"['route', 'Map on a route'], ['map', 'Map']",
                                 b"['route', 'Map on a route'], ['map', 'The map shows']")
+            body = body.replace(b"['close', 'Close'], ['normal', 'Normal'], ['wide', 'Wide']",
+                                b"['close', 'Small gap'], ['normal', 'Normal'], ['wide', 'Wide']")
         with open(entry, 'wb') as file:
             file.write(comment.encode('utf-8') + body)
     rt_spec = {k: spec.get(k) for k in ('id', 'title', 'version', 'screens', 'settings', 'config', 'startWidget')}
