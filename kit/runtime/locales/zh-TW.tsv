@@ -106,23 +106,23 @@ Shift light style	換檔燈樣式
 M (green-yellow-red)	M 樣式（綠黃紅）
 Race (green-red-blue)	競速樣式（綠紅藍）
 Theme colour	主題顏色
-Weight with driver + fuel	含駕駛人和燃油的車重
+Weight with driver + fuel	車重（含駕駛與燃油）
 Body shape (air drag)	車身類型（空氣阻力）
 Coupe / sedan	雙門轎跑 / 轎車
 Touring / hatch	旅行車 / 掀背車
 SUV	SUV
-Drivetrain loss	傳動損耗
+Drivetrain loss	傳動損耗率
 Graph up to	圖表轉速上限
 Overlay ECU torque	疊加 ECU 扭力
 Baseline	基準曲線
 Tests	測試項目
 Distance split	距離分段
-One-foot rollout	一英尺起步豁免
+One-foot rollout	起步 1 英尺不計時
 Circle size	圓盤量程
 G-force display rate	G 值更新率
 Trail length	軌跡長度
 Swap left / right	交換左右方向
-Counts as hard braking above	急煞車判定閾值
+Counts as hard braking above	急煞車判定標準
 Oil is warm at	機油暖機目標溫度
 Coolant is warm at	冷卻液暖機目標溫度
 Rev limit when cold	冷機轉速上限
@@ -328,7 +328,7 @@ keep it pinned...	保持全油門…
 pull too short	測試過程過短
 Full throttle in 3rd gear from ~2000 rpm to the limiter, on a flat road	在平坦封閉道路以三檔從約 2000 轉全油門加速至轉速上限
 Brake test	煞車測試
-All stops	全部煞車
+All stops	所有煞車紀錄
 Brake fade	煞車衰減
 History	歷史
 Last stop	上次煞車
@@ -339,7 +339,7 @@ STOPPED	已停車
 BRAKE HARD	全力煞車
 GET ABOVE	加速至高於
 BEST	最佳
-NEW BEST	新最佳
+NEW BEST	刷新最佳成績
 CONSISTENT	穩定
 FADING  +	衰減 +
 WARM  +	熱衰減 +
@@ -840,7 +840,7 @@ peak	峰值
 ambient	環境溫度
 power distribution	功率分配
 s (cell core), else the car	秒（電芯核心溫度），否則使用車輛讀值
-Engine Config	引擎配置
+Engine Config	引擎設定
 Transmission Config	變速箱配置
 Open	開啟
 Close	關閉
@@ -1284,7 +1284,7 @@ Unit pages show	控制單元頁面顯示
 What the unit may have	該控制單元可能有的項目
 Off · nothing is sent (safe)	關閉 · 不傳送任何指令（安全）
 On · xDrive tab, xDrive off until ignition off	開啟 · 顯示 xDrive 頁，關閉 xDrive 直到熄火
-xDrive (experimental)	xDrive（實驗）
+xDrive (experimental)	xDrive（實驗性）
 Reset is off - turn on "Service reset" in Settings	保養重置已關閉，請在設定中開啟「保養重置」
 # Live Data: trip computer, Gauges, signal names and prompts.
 Live Data	即時資料
@@ -1732,9 +1732,9 @@ NO SLOPE	無坡度數據
 ELEVATION	高度變化
 NO AIR DATA	無車外空氣資料
 DA	密度高度
-Outside air with each run	每次測試記錄車外空氣
+Outside air with each run	每次測試記錄環境氣象資料
 Show (pressure from the engine unit)	顯示（大氣壓力取自引擎控制單元）
-Show, times corrected to standard air (SAE J1349)	顯示，時間修正至標準空氣（SAE J1349）
+Show, times corrected to standard air (SAE J1349)	顯示並換算為標準大氣條件下的時間（SAE J1349）
 Off (no engine unit requests)	關閉（不查詢引擎控制單元）
 
 # From the Simplified Chinese catalog (PR #217), converted with OpenCC s2twp
@@ -3799,3 +3799,103 @@ A sample: the left turn signal and the time	預覽：左方向燈與時間
 A sample: the left turn signal and the snowflake (3 °C or colder)	預覽：左方向燈與低溫圖示（3 °C 以下）
 A sample: the left turn signal and nothing between the arrows	預覽：左方向燈，兩箭頭之間留空
 The turn signals and Auto Hold, under the tach unless moved; Left / Right, Up / Down from there	方向燈與自動駐車預設顯示在轉速表下方，可上下左右調整位置
+Indicators: colour of the time	指示燈：時鐘顏色
+As the arrows	與箭頭同色
+Time: white	時鐘：白色
+Time: grey	時鐘：灰色
+Time: as arrows	時鐘：與箭頭同色
+QR log	QR 紀錄
+The app's log as codes to photograph	將應用程式紀錄轉為 QR 碼供拍照
+Times corrected to a flat road	將加速時間換算為平路成績
+Stops corrected to a flat road	將煞車距離和時間換算為平路成績
+Slope: stand still	測量坡度中，請保持靜止
+No slope: shown as measured	無坡度資料，顯示實測值
+Flat road (slope	平路換算 (坡度
+All stops (flat road)	所有煞車紀錄（平路換算）
+(flat, SAE)	（平路、SAE 修正）
+(flat)	（平路修正）
+(SAE)	（SAE 修正）
+(rollout)	（起步距離不計時）
+(demo data)	（示範資料）
+(baseline)	（基準曲線）
+crank (	曲軸功率 (
+% loss)  ·  wheels	% 傳動損耗)  ·  輪上功率
+%  ·  wheels	%  ·  輪上功率
+Enter the PIN on the touchscreen	請在觸控螢幕上輸入 PIN 碼
+Choose a 4-digit PIN	請設定 4 位數 PIN 碼
+Enter the new PIN again	請再次輸入新 PIN 碼
+Enter the PIN to turn the lock off	輸入 PIN 碼以解除鎖定
+is locked	已鎖定
+Too many wrong PINs · try again in	輸入錯誤次數過多，請稍後再試。剩餘
+The two PINs didn't match · choose again	兩次輸入的 PIN 碼不同，請重新設定
+Wrong PIN ·	PIN 碼錯誤，剩餘
+try left	次機會
+tries left	次機會
+xDrive: Cancel hold 4 s	xDrive：長按 CANCEL 鍵 4 秒
+Off · the steering wheel is not read	關閉，不讀取方向盤按鍵
+Learn · hold Cancel 3 s, release	學習，長按 CANCEL 鍵 3 秒後放開
+On · hold Cancel 4 s: xDrive off / on	啟用，長按 CANCEL 鍵 4 秒切換 xDrive 開關
+This BDC does not report the steering-wheel buttons (NRC	此 BDC 未回報方向盤按鍵 (NRC
+Hold Cancel about 3 s, then release	長按 CANCEL 鍵約 3 秒後放開
+Got it · now release Cancel	已偵測，請放開 CANCEL 鍵
+Cancel learned · hold Cancel 4 s: xDrive off / on	按鍵學習完成，長按 CANCEL 鍵 4 秒切換 xDrive 開關
+Not learned: that value stays after release · try again	學習失敗，放開後訊號未變，請重試
+Cancel gesture off (Settings)	已在設定中關閉長按 CANCEL 鍵功能
+Cancel hold waits for: ignition on, car stationary	長按 CANCEL 鍵功能等待中，須開啟點火並保持車輛靜止
+Learn: hold Cancel about 3 s, then release	學習：長按 CANCEL 鍵約 3 秒後放開
+Looking for the steering-wheel buttons in the BDC...	正在查詢 BDC 的方向盤按鍵…
+Cancel not learned yet · Settings > xDrive: Cancel hold 4 s > Learn	尚未學習按鍵，請至設定 > xDrive：長按 CANCEL 鍵 4 秒 > 學習
+Cancel held	已按住 CANCEL 鍵
+Hold Cancel 4 s: xDrive off / back on	長按 CANCEL 鍵 4 秒切換 xDrive 開關
+xDrive live	xDrive 即時資料
+Map –	引擎程式 –
+(controlled flap)	（排氣閥門控制中）
+Engine running ·	引擎運轉中 ·
+read from the transfer case	讀取自分動箱
+read from the DSC	讀取自 DSC
+xDrive active	xDrive 已啟用
+Accepted by the VIP · the front-axle torque shows the effect	VIP 已接受，可查看前軸扭力確認效果
+Sent through the VIP · the front-axle torque shows the effect	已透過 VIP 送出，可查看前軸扭力確認效果
+The transfer case reports the mode once read	讀取後顯示分動箱回報的模式
+via VIP	透過 VIP
+Experimental ·	實驗性功能 ·
+xDrive on restores it, or an ignition cycle	重新啟用 xDrive 或重新點火即可恢復
+Front axle · requested	前軸 · 需求扭力
+· actual	· 實際扭力
+Confirm xDrive on	確認開啟 xDrive
+xDrive on	開啟 xDrive
+Front / rear	前軸 / 後軸
+Front axle torque	前軸扭力
+Front axle against rear	前後軸轉速差異
+Read only · wheel slip compared between the wheels, above 5 km/h	僅供讀取，車速超過 5 km/h 時比較各輪滑差
+front axle torque with the xDrive tab's setting	前軸扭力依 xDrive 頁面設定顯示
+The DSC does not offer LMV_FUNKTION (	此 DSC 不支援 LMV_FUNKTION (
+Ignition on	點火已開啟
+Engine running or READY	引擎運轉中或已就緒
+Selector in P or D	排檔桿位於 P 或 D 檔
+Needs:	必要條件：
+xDrive on is not offered on this DSC · it returns after an ignition cycle	此 DSC 不支援手動恢復 xDrive，重新點火後即會恢復
+Press again to switch xDrive off	再按一次即可關閉 xDrive
+until the ignition is switched off	直到關閉點火
+Sending to the	正在傳送至
+(no answer)	（無回應）
+Accepted by the DSC	DSC 已接受
+stays stored in the DSC as a historic entry	仍會在 DSC 中保留為歷史紀錄
+xDrive off · the transfer case reports it · drive without switching the ignition off	分動箱回報 xDrive 已關閉，行駛時請保持點火開啟
+Accepted by the VIP · start the engine without switching the ignition off	VIP 已接受，請保持點火開啟並啟動引擎
+Accepted by the VIP · drive without switching off and watch the front-axle torque	VIP 已接受，請保持點火開啟，行駛時留意前軸扭力
+Accepted by the DSC · drive without switching the ignition off	DSC 已接受，行駛時請保持點火開啟
+refused the extended diagnostic session	拒絕進入擴充診斷模式
+the engine is running · switch it off, keep the ignition on, then try again	引擎正在運轉，請熄火並保持點火開啟後再試
+No answer from the	未收到以下單元的回應：
+, last	，最近
+Engine Map is locked	引擎程式已鎖定
+Burbles is locked	回火聲浪已鎖定
+Wrong PIN · 1 try left	PIN 碼錯誤，還可重試 1 次
+Wrong PIN · 2 tries left	PIN 碼錯誤，還可重試 2 次
+Wrong PIN · 3 tries left	PIN 碼錯誤，還可重試 3 次
+Wrong PIN · 4 tries left	PIN 碼錯誤，還可重試 4 次
+xDrive active · read from the transfer case	xDrive 已啟用 · 讀取自分動箱
+xDrive off · read from the transfer case · xDrive on brings it back	分動箱回報 xDrive 已關閉 · 重新開啟即可恢復
+xDrive off · read from the transfer case · back after an ignition cycle	分動箱回報 xDrive 已關閉 · 重新點火後恢復
+xDrive off · read from the DSC · xDrive on brings it back	DSC 回報 xDrive 已關閉 · 重新開啟即可恢復

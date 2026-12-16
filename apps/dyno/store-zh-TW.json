@@ -1,0 +1,21 @@
+{
+  "id": "dyno",
+  "title": "Virtual Dyno",
+  "description": "Power and torque curves from a full-throttle pull, saved and compared",
+  "texts": {
+    "zh-CN": {
+      "title": "虚拟马力机",
+      "description": "记录全油门加速时的功率和扭矩曲线，支持保存和对比。"
+    }
+  },
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ],
+  "requires": {
+    "idrive7-renderd": "2.1.15"
+  },
+  "version": "1.6.1503",
+  "sourceVersion": "1.6.15",
+  "inputSha256": "fa060e0a80fd7afcbf733e7502c05421550ab50a4c4f3bafe3fb06b519465403"
+}
