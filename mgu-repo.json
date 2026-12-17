@@ -6,7 +6,7 @@
       "kind": "app",
       "path": "apps/redline",
       "title": "換檔轉速",
-      "version": "2.1.36",
+      "version": "2.1.37",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -22,7 +22,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/redline@2.1.36.tgz",
+        "output": "dist/redline@2.1.37.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -53,7 +53,7 @@
       "kind": "app",
       "path": "apps/car_vitals",
       "title": "M 車輛儀表",
-      "version": "2.28.22",
+      "version": "2.28.23",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -70,7 +70,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/car_vitals@2.28.22.tgz",
+        "output": "dist/car_vitals@2.28.23.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -246,7 +246,7 @@
       "kind": "app",
       "path": "apps/dyno",
       "title": "虛擬馬力機",
-      "version": "1.6.1504",
+      "version": "1.7.0",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -262,7 +262,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/dyno@1.6.1504.tgz",
+        "output": "dist/dyno@1.7.0.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
