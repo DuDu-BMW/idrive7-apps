@@ -15,7 +15,7 @@
   "requires": {
     "idrive7-renderd": "2.1.15"
   },
-  "version": "2.1.35",
+  "version": "2.1.36",
   "sourceVersion": "2.1.25",
-  "inputSha256": "c83c3a665260591c969218cf8e7f72ff9c5d854d9246f83355883aadea1b909a"
+  "inputSha256": "052b38d53118855c08aaecc3416df633f6917f45e995d434c09bb1819de6fb1b"
 }

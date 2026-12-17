@@ -151,7 +151,14 @@
     "xDrive active · read from the transfer case": "xDrive 已啟用 · 讀取自分動箱",
     "xDrive off · read from the transfer case · xDrive on brings it back": "分動箱回報 xDrive 已關閉 · 重新開啟即可恢復",
     "xDrive off · read from the transfer case · back after an ignition cycle": "分動箱回報 xDrive 已關閉 · 重新點火後恢復",
-    "xDrive off · read from the DSC · xDrive on brings it back": "DSC 回報 xDrive 已關閉 · 重新開啟即可恢復"
+    "xDrive off · read from the DSC · xDrive on brings it back": "DSC 回報 xDrive 已關閉 · 重新開啟即可恢復",
+    "1.7 model, being tried on cars: spinning parts, road slope, the sensor anchored to the wheel speed": "1.7 計算模型（實車測試中，納入旋轉零件、道路坡度及以輪速校正感測器）",
+    "As before 1.7 (the acceleration sensor alone)": "1.7 以前的計算方式（僅使用加速度感測器）",
+    "Calculation": "計算方式",
+    "Correct to standard air": "修正至標準大氣條件",
+    "Indicators: blink earlier by (to match the cluster)": "指示燈：提前閃爍時間（與儀表同步）",
+    "SAE J1349 (pressure from the engine unit)": "SAE J1349（大氣壓力取自引擎控制單元）",
+    "Tyre sensor details (ID, battery, state)": "胎壓感測器詳細資訊（識別碼、電池、狀態）"
   },
   "keepEnglish": [
     "2.0 bar / 30 psi",
@@ -195,6 +202,7 @@
     "4,000 rpm",
     "4,500 rpm",
     "5,000 rpm",
-    "5,500 rpm"
+    "5,500 rpm",
+    "DIN 70020"
   ]
 }
