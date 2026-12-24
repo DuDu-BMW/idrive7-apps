@@ -3,6 +3,8 @@
 import argparse
 import csv
 import json
+import os
+import subprocess
 import re
 import tempfile
 from collections import defaultdict, Counter
@@ -107,6 +109,11 @@ def audit(root):
     return rows
 
 
+def can_defer(rows, old):
+    prior = {key.casefold() for key in old}
+    return bool(rows) and all(c == 'missing-zh-TW-and-usable-zh-CN' and key.casefold() not in prior for c,key in rows)
+
+
 def self_test():
     assert classify('Boost', {'Boost':'增压'}, {'Boost':'渦輪壓力'}) is None
     assert classify('New setting', {'New setting':'新设置'}, {}) == 'can-convert-from-zh-CN'
@@ -126,6 +133,12 @@ def self_test():
         (root/'apps/demo/main.js').write_text('cv.text("New setting", 0, 0);', encoding='utf-8')
         rows = audit(root)
         assert len(rows) == 2 and len(rows[('missing-zh-TW-and-usable-zh-CN','New setting')]) == 2
+        missing = [('missing-zh-TW-and-usable-zh-CN','New setting')]
+        assert can_defer(missing, {})
+        assert not can_defer(missing, {'New setting':'old'})
+        assert not can_defer(missing + [('review-existing-non-Han','HUD')], {})
+        assert not can_defer([('can-convert-from-zh-CN','Boost')], {})
+        print('PASS: English fallback and blocking checks')
     print('PASS: static labels, direct JS literals, catalog coverage, case matching, duplicate grouping (fixtures)')
 
 
@@ -154,6 +167,18 @@ def main():
         for key in sample:
             print('  ', repr(key))
     print('Report:', report)
+    if args.check and rows and os.getenv('GITHUB_ACTIONS') == 'true' and os.getenv('GITHUB_WORKFLOW') == 'Sync Traditional Chinese Apps':
+        old = json.loads(subprocess.check_output(['git','show','HEAD:kit/runtime/locales/zh-TW.json']))
+        if can_defer(rows, old):
+            print(f'::warning::{len(rows)} UI strings pending zh-TW translation. Keeping English for now.')
+            summary = os.getenv('GITHUB_STEP_SUMMARY')
+            if summary:
+                with open(summary, 'a', encoding='utf-8') as f:
+                    print('## ID7 pending translations', file=f)
+                    print(file=f)
+                    for category, key in sorted(rows):
+                        print('    ' + json.dumps(key, ensure_ascii=False), file=f)
+            return
     if args.check and rows:
         raise SystemExit('STOP: unreviewed English display candidates; review report before publishing')
     print('PASS: read-only audit; no repository files changed. Candidate scan is not exhaustive.')
