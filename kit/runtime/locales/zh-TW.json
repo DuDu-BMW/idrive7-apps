@@ -3911,5 +3911,15 @@
   "Each part's size and place on the glass, for this setup; the part you edit is outlined": "調整各項目的大小與位置，外框標示目前選取的項目",
   "Hold a steady speed for 3 s first: that measures the road's slope": "請先維持定速 3 秒以測量道路坡度",
   "Cancel hold waits for: ignition on": "長按 CANCEL 鍵功能等待中，須先開啟點火",
-  "Cancel not learned yet · Settings > Steering wheel: hold Cancel > Learn": "尚未學習按鍵，請至設定 > 方向盤長按 CANCEL 鍵 > 學習"
+  "Cancel not learned yet · Settings > Steering wheel: hold Cancel > Learn": "尚未學習按鍵，請至設定 > 方向盤長按 CANCEL 鍵 > 學習",
+  "As the car": "與原車同步",
+  "as the car": "與原車同步",
+  "IAT": "進氣溫度",
+  "bottom": "下方",
+  "Time and outside temperature": "時間與車外溫度",
+  "Time + °": "時間＋溫度",
+  "the time and the outside temperature": "時間與車外溫度",
+  "ms early": "毫秒（提前）",
+  "ms late": "毫秒（延後）",
+  "A sample: the left turn signal and the time and the outside temperature": "預覽：左方向燈、時間與車外溫度"
 }

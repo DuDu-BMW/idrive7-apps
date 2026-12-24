@@ -322,7 +322,11 @@ function drawReadouts(cv, x0, x1, y, items, P, layer, clear) {
         const label = block ? it.block : it.label;
         if (layer !== 'fg') {
             const lo = { align: 'center', font: 'bold', spacing: (clear ? 1.5 : 1.2) * k };
-            const s = Theme.fitSize(cv, label, (clear ? 18 : 14) * k, colw - 14, lo);
+            let s = Theme.fitSize(cv, label, (clear ? 18 : 14) * k, colw - 14, lo);
+            // zh-TW IAT width guard
+            if (label === 'IAT' && require('./kit/i18n').getLanguage() === 'zh-TW') {
+                for (let n = 0; n < 12 && s > 9 && cv.textWidth(label, s, lo) > colw - 14; n++) s = Math.max(9, s - 0.1);
+            }
             cv.text(label, cx, y + (clear ? 15 : 13), s, clear ? P.text : withAlpha(P.text, 0.9), lo);
         }
         if (layer === 'bg') return;
