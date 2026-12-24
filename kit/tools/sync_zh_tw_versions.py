@@ -28,7 +28,7 @@ def version_tuple(version):
     return parts
 
 
-def next_release(source, previous, changed):
+def next_release(source, previous):
     current = version_tuple(source)
     if previous is None:
         return source
@@ -36,12 +36,7 @@ def next_release(source, previous, changed):
     old_release = version_tuple(previous['version'])
     if current < old_source or old_release < old_source:
         raise ValueError('Upstream downgrade or invalid previous STORE release; review manually')
-    if not changed and current == old_source:
-        return previous['version']
-    candidate = max(current, (old_release[0], old_release[1], old_release[2] + 1))
-    result = '.'.join(map(str, candidate))
-    version_tuple(result)
-    return result
+    return source
 
 
 def fingerprint(component):
@@ -74,7 +69,7 @@ def fingerprint(component):
     return digest.hexdigest()
 
 
-def release_manifest(app, component, previous, signature, force=False):
+def release_manifest(app, component, previous, signature):
     source = app['version']
     version_tuple(source)
     if previous is not None:
@@ -82,14 +77,7 @@ def release_manifest(app, component, previous, signature, force=False):
             raise ValueError(f"{app['id']}: previous release and STORE manifest disagree")
         if not re.fullmatch(r'[0-9a-f]{64}', previous.get('inputSha256', '')):
             raise ValueError('Invalid previous release fingerprint')
-        version = next_release(source, previous, force or signature != previous['inputSha256'])
-    else:
-        # Migration: preserve the already published numeric version.
-        version = '.'.join(map(str, max(version_tuple(source), version_tuple(component['version']))))
-        if force:
-            a, b, c = version_tuple(version)
-            version = f'{a}.{b}.{c+1}'
-            version_tuple(version)
+    version = next_release(source, previous)
     out = {k: copy.deepcopy(app[k]) for k in ('id', 'title', 'description', 'texts', 'mguHmi', 'requires') if k in app}
     out.update(version=version, sourceVersion=source, inputSha256=signature)
     return out
@@ -102,11 +90,12 @@ def release_self_test():
     assert initial['version'] == '2.1.18'
     assert release_manifest(a, c, initial, 'a'*64) == initial
     local = release_manifest(a, c, initial, 'b'*64)
-    assert local['version'] == '2.1.19' and local['sourceVersion'] == '2.1.18'
+    assert local == dict(initial, inputSha256='b'*64)
+    local.update(version='2.1.37')
     c['version'] = local['version']
     a['version'] = '2.1.19'
     upstream = release_manifest(a, c, local, 'c'*64)
-    assert upstream['version'] == '2.1.20'
+    assert upstream['version'] == '2.1.19'
     c['version'] = upstream['version']
     a['version'] = '2.2.0'
     assert release_manifest(a, c, upstream, 'd'*64)['version'] == '2.2.0'
@@ -207,10 +196,7 @@ def main():
     mode.add_argument('--write', action='store_true')
     mode.add_argument('--preview', action='store_true')
     mode.add_argument('--self-test', action='store_true')
-    parser.add_argument('--bump', action='append', default=[], metavar='APP_ID')
     args = parser.parse_args()
-    if args.bump and not args.write:
-        parser.error('--bump requires --write')
     if args.self_test:
         self_test()
         release_self_test()
@@ -218,10 +204,7 @@ def main():
     repo = load(MANIFEST)
     read_app = lambda i: load(ROOT/'apps'/i/'app.json')
     # Validate the component configuration before accessing its build paths.
-    validated = synchronize(repo, read_app, lambda a: a['version'])
-    ids = {c['id'] for c in validated['components']}
-    if set(args.bump) - ids:
-        raise ValueError('Unknown --bump component: ' + repr(set(args.bump) - ids))
+    synchronize(repo, read_app, lambda a: a['version'])
     versions, pending = {}, {}
     for c in repo['components']:
         i = c['id']
@@ -230,7 +213,7 @@ def main():
         previous = load(path) if path.exists() else None
         if previous is None and c.get('manifest') == 'store-zh-TW.json':
             raise ValueError(f'{i}: published release descriptor missing; do not recreate silently')
-        record = release_manifest(app, c, previous, fingerprint(c), i in args.bump)
+        record = release_manifest(app, c, previous, fingerprint(c))
         versions[i] = record['version']
         if record != previous:
             pending[path] = record

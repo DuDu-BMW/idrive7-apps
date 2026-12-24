@@ -16,7 +16,7 @@
     "idrive7-renderd": "2.1.18",
     "mgu-inputgate": "1.1.0"
   },
-  "version": "2.7.1304",
-  "sourceVersion": "2.7.15",
-  "inputSha256": "062d138e78335978b97bc53b48e715e6e7834e49ba3a45b016123a22816b3c76"
+  "version": "2.7.17",
+  "sourceVersion": "2.7.17",
+  "inputSha256": "8c491bdb4919229ad09da68ce5ef455687629ac073b97ce89a98c53577a152e0"
 }

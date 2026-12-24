@@ -6,7 +6,7 @@
       "kind": "app",
       "path": "apps/redline",
       "title": "換檔轉速",
-      "version": "2.1.37",
+      "version": "2.2.6",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -22,7 +22,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/redline@2.1.37.tgz",
+        "output": "dist/redline@2.2.6.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -53,7 +53,7 @@
       "kind": "app",
       "path": "apps/car_vitals",
       "title": "M 車輛儀表",
-      "version": "2.28.23",
+      "version": "2.28.18",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -70,7 +70,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/car_vitals@2.28.23.tgz",
+        "output": "dist/car_vitals@2.28.18.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -101,7 +101,7 @@
       "kind": "app",
       "path": "apps/dtc_scanner",
       "title": "故障檢測",
-      "version": "2.15.24",
+      "version": "2.15.12",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -118,7 +118,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/dtc_scanner@2.15.24.tgz",
+        "output": "dist/dtc_scanner@2.15.12.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -150,7 +150,7 @@
       "kind": "app",
       "path": "apps/draggy",
       "title": "加速計時",
-      "version": "2.7.1304",
+      "version": "2.7.17",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -167,7 +167,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/draggy@2.7.1304.tgz",
+        "output": "dist/draggy@2.7.17.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -198,7 +198,7 @@
       "kind": "app",
       "path": "apps/brake_test",
       "title": "煞車測試",
-      "version": "1.5.3404",
+      "version": "1.5.35",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -215,7 +215,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/brake_test@1.5.3404.tgz",
+        "output": "dist/brake_test@1.5.35.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -246,7 +246,7 @@
       "kind": "app",
       "path": "apps/dyno",
       "title": "虛擬馬力機",
-      "version": "1.7.0",
+      "version": "1.7.3",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -262,7 +262,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/dyno@1.7.0.tgz",
+        "output": "dist/dyno@1.7.3.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
@@ -293,7 +293,7 @@
       "kind": "app",
       "path": "apps/live_adjustments",
       "title": "引擎設定",
-      "version": "0.9.2404",
+      "version": "0.9.32",
       "icon": "icon.png",
       "mguHmi": [
         "ID7"
@@ -310,7 +310,7 @@
           "zh-TW"
         ],
         "sdk": "oap-sdk",
-        "output": "dist/live_adjustments@0.9.2404.tgz",
+        "output": "dist/live_adjustments@0.9.32.tgz",
         "shared": [
           "kit/runtime",
           "kit/platform",
