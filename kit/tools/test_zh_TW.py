@@ -57,11 +57,15 @@ def main():
     assert atlas['atlasW'] == 1024 and 512 < atlas['atlasH'] <= 2048
     print(f"PASS: {len(atlas['glyphs'])} glyphs, {atlas['atlasW']} x {atlas['atlasH']}, no missing non-ASCII characters")
 
+    store = {c['id']: c['version'] for c in read_json(ROOT / 'mgu-repo.json')['components'] if c.get('kind') == 'app'}
     count = 0
     for path in sorted((ROOT / 'apps').glob('*/app.json')):
         original = read_json(path)
         spec = localize_spec(original, LANGUAGE)
-        assert spec['version'] == original['version'] + '-zh.tw.1', path
+        if original['id'] in store:
+            assert spec['version'] == original['version'] == store[original['id']], path
+        else:
+            assert spec['version'] == original['version'] + '-zh.tw.1', path
         for key in ('id', 'signals', 'config', 'assets', 'startWidget', 'loggingId'):
             assert spec.get(key) == original.get(key), (path, key)
         for before, after in zip(original['settings'], spec['settings']):
@@ -77,7 +81,7 @@ def main():
         assert strings[build.sid(spec['id'], row + '_LINK')] == attribution['settingsLink'], path
         assert len(strings) <= 1024, path
         count += 1
-    print(f'PASS: {count} iDrive 7/8 layouts, attribution, stable app settings and -zh.tw.1 versions')
+    print(f'PASS: {count} iDrive 7/8 layouts, attribution, stable app settings and STORE/localized versions')
 
 
 if __name__ == '__main__':
